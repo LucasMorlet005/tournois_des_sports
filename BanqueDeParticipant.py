@@ -1,70 +1,93 @@
+from pathlib import Path
 import pandas as pd
-import Participant
 from Participant import Participant
 
-class BanqueDeParticipant :
-    def __init__(self, fichier) :
+
+class BanqueDeParticipant:
+    COLONNES = [
+        "id",
+        "nom",
+        "categorie",
+        "nbTournoi",
+        "victoire",
+        "defaite",
+        "nulle",
+        "pointsPour",
+        "pointsContre",
+    ]
+
+    def __init__(self, fichier):
+        self.fichier = Path(fichier)
         self.banqueParticipant: list[Participant] = []
+        self.charger(self.fichier)
 
+    def charger(self, fichier=None):
+        cible = Path(fichier or self.fichier)
+        self.banqueParticipant = []
 
-        # passer les participants d'un csv à un framework
-        participantDF = pd.read_csv(fichier)
+        if not cible.exists() or cible.stat().st_size == 0:
+            return
 
-        # mettre les participants comme objet Participant
-        # du dataframe à la liste
-        for _, row in participantDF.iterrows() :
-            id = row['id']
-            nom = row['nom']
-            categorie = row['categorie']
-            nbTournoi = row['nbTournoi']
-            victoire = row['victoire']
-            defaite = row['defaite']
-            nulle = row['nulle']
-            pointsPour = row['pointsPour']
-            pointsContre = row['pointsContre']
+        try:
+            participantDF = pd.read_csv(cible)
+        except pd.errors.EmptyDataError:
+            return
 
-            
-            participantEnCours = Participant(id, nom, categorie,nbTournoi, victoire, defaite, nulle, pointsPour, pointsContre)
-            print(participantEnCours)   
+        for _, row in participantDF.iterrows():
+            participantEnCours = Participant(
+                int(row["id"]),
+                str(row["nom"]),
+                str(row["categorie"]),
+                int(row["nbTournoi"]),
+                int(row["victoire"]),
+                int(row["defaite"]),
+                int(row["nulle"]),
+                int(row["pointsPour"]),
+                int(row["pointsContre"]),
+            )
             self.banqueParticipant.append(participantEnCours)
-            
 
-    # obtenir une liste des joueurs selon leurs catégories
     def trierParticipantUneCategorie(self, categorie):
-        participantDeCategorie = []
-        for participant in self.banqueParticipant :
-            if participant.categorie == categorie :
-                participantDeCategorie.append(participant)
-
-        return participantDeCategorie
-
-    # trouver un participant selon son id
-    def rechercherParticipantid(self, id) :
-        for participant in self.banqueParticipant :
-            if participant.id == id :
-                return participant
-
-     # trouver un participant selon son nom
-    def rechercherParticipantNom(self, nom) :
-        for participant in self.banqueParticipant :
-            if participant.nom == nom :
-                return participant
-
-     # créer un participant
-    def creerParticipant(self,id,nom,categorie,liste):
-        participantEnCours = Participant(id, nom, categorie,0, 0, 0,0, 0,0)
-        print(participantEnCours.nom)
-        liste.append(participantEnCours)
-
-
-    def sauvegarder(self,fichier,controlleur):
-         # 1. Convertit chaque objet Participant en dictionnaire à l'aide de __dict__
-        liste_dicts = [
-            self.controlleur.participants.banqueParticipant.__dict__ for participant in BanqueDeParticipant.self.banqueParticipant
+        return [
+            participant
+            for participant in self.banqueParticipant
+            if participant.categorie == categorie
         ]
 
-        # 2. Crée le DataFrame à partir de cette liste
-        df_modifie = pd.DataFrame(liste_dicts)
+    def rechercherParticipantid(self, id):
+        for participant in self.banqueParticipant:
+            if int(participant.id) == int(id):
+                return participant
+        return None
 
-        # 3. Réécrit le fichier proprement (écrase l'ancien contenu)
-        df_modifie.to_csv(fichier, index=False, sep=",")
+    def rechercherParticipantNom(self, nom):
+        for participant in self.banqueParticipant:
+            if participant.nom == nom:
+                return participant
+        return None
+
+    def creerParticipant(self, id, nom, categorie, liste=None):
+        participantEnCours = Participant(int(id), nom, categorie, 0, 0, 0, 0, 0, 0)
+        self.banqueParticipant.append(participantEnCours)
+        if liste is not None and liste is not self.banqueParticipant:
+            liste.append(participantEnCours)
+        return participantEnCours
+
+    def sauvegarder(self, fichier=None, controlleur=None):
+        cible = Path(fichier or self.fichier)
+        liste_dicts = [
+            {
+                "id": int(p.id),
+                "nom": p.nom,
+                "categorie": p.categorie,
+                "nbTournoi": int(p.nbTournoi),
+                "victoire": int(p.fiche[0]),
+                "defaite": int(p.fiche[1]),
+                "nulle": int(p.fiche[2]),
+                "pointsPour": int(p.points[0]),
+                "pointsContre": int(p.points[1]),
+            }
+            for p in self.banqueParticipant
+        ]
+        df_modifie = pd.DataFrame(liste_dicts, columns=self.COLONNES)
+        df_modifie.to_csv(cible, index=False, sep=",")

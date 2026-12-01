@@ -62,7 +62,9 @@ class page_visualiser_participant(ctk.CTkFrame):
         button_aller_page_participant.place(relx = 0.8, rely = 0.85, anchor = "center")
 
 
-            #bouton pour retourner à l'accueil
+        #bouton pour retourner à l'accueil
         from accueil import Accueil
         self.button_accueil = ctk.CTkButton(self.frame_page, text = "Aller à l'ACCUEIL" , command = lambda: self.controlleur.changer_page( Accueil) , fg_color= "blue")
         self.button_accueil.place(relx = 0.15 ,rely = 0.85, anchor = "center")
+
+        

@@ -6,10 +6,6 @@ from PIL import Image, ImageTk
 from BanqueDeParticipant import BanqueDeParticipant
 from tkinter import messagebox
 
-
-
-
-
 class page_creer_participant(ctk.CTkFrame):
         def __init__ (self, master=None , controlleur= None):
                 super().__init__(master)
@@ -49,7 +45,7 @@ class page_creer_participant(ctk.CTkFrame):
                 self.label_titre_page = ctk.CTkLabel(self.frame_page, text ="Créer un joueur",text_color="black" , font=("Arial",30 ,"bold"))
                 self.label_titre_page.place(relx =0.5 ,rely =  0.13 , anchor = "center")
 
-                        #label "choisir le nom"
+                #label "choisir le nom"
                 self.label_ecrire_nom= ctk.CTkLabel(self.frame_page, text ="NOM",text_color="black" , font=("Arial",17 ,"bold"),  height = 35 , width= 175)
                 self.label_ecrire_nom.place(relx =0.3 ,rely =  0.4 , anchor = "center")
 
@@ -71,7 +67,7 @@ class page_creer_participant(ctk.CTkFrame):
 
 
 
-                  #bouton pour créer le participant
+                #bouton pour créer le participant
                 self.button_creer_participant = ctk.CTkButton(self.frame_page, text = "CRÉER" ,font=("Arial",25 ,"bold") ,   command = lambda: self.creer_participant() , fg_color= "blue" , height = 35 , width= 175)
                 self.button_creer_participant.place(relx = 0.5 ,rely = 0.75 , anchor = "center")
 
